@@ -1,0 +1,52 @@
+erDiagram
+    cpu_target {
+        bigint cpu_target_id PK
+        text arch_name
+        text vendor
+        text model_name UK
+        text vector_ext
+        integer l1_cache_kb
+    }
+
+    benchmark {
+        bigint benchmark_id PK
+        text name UK
+        text category
+        integer lines_count
+        integer ir_nodes_count
+    }
+
+    opt_pass {
+        bigint opt_pass_id PK
+        text name UK
+        text stage
+        text description
+    }
+
+    compilation_run {
+        bigint compilation_run_id PK
+        bigint cpu_target_id FK
+        bigint benchmark_id FK
+        text opt_level
+        tstzrange run_period
+        integer compile_time_ms
+        integer binary_size_bytes
+        bigint cpu_cycles
+        text status
+        text error_message
+    }
+
+    run_pass_stat {
+        bigint compilation_run_id PK,FK
+        bigint opt_pass_id PK,FK
+        integer execution_order UK
+        integer time_us
+        integer nodes_transformed
+        boolean is_beneficial
+        integer memory_delta_kb
+    }
+
+    cpu_target ||--o{ compilation_run : "выполняется на (1:M)"
+    benchmark ||--o{ compilation_run : "компилируется в (1:M)"
+    compilation_run ||--o{ run_pass_stat : "содержит статистику (1:M)"
+    opt_pass ||--o{ run_pass_stat : "применяется в (1:M)"
